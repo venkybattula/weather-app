@@ -1,0 +1,157 @@
+/* Custom styles for WeatherApp */
+
+body {
+    background-image: url('/static/images/bg.jpg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.card {
+    border: none;
+    border-radius: 15px;
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+    font-weight: 600;
+}
+
+.weather-icon img {
+    max-width: 150px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+}
+
+.temperature-display {
+    padding: 20px 0;
+}
+
+.display-1 {
+    font-weight: 300;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #0984e3, #74b9ff);
+    border: none;
+    transition: transform 0.2s;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.input-group-text {
+    background: #f8f9fa;
+    border-right: none;
+}
+
+.form-control {
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+}
+
+.form-control:focus {
+    border-color: #74b9ff;
+    box-shadow: 0 0 0 0.2rem rgba(116, 185, 255, 0.25);
+}
+
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+
+footer {
+    background: rgba(255,255,255,0.95) !important;
+    backdrop-filter: blur(10px);
+}
+
+/* Weather detail cards */
+.card h5 {
+    color: #2d3436;
+    font-weight: 600;
+}
+
+.card .fa-2x {
+    margin-bottom: 15px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .display-1 {
+        font-size: 4rem;
+    }
+    
+    .weather-icon img {
+        max-width: 120px;
+    }
+}
+
+/* Animation for cards */
+.card {
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+/* Forecast specific styles */
+.forecast-card {
+    border-right: 1px solid #dee2e6;
+    transition: all 0.3s ease;
+}
+
+.forecast-card:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+}
+
+.forecast-card:last-child {
+    border-right: none;
+}
+
+.temperature-range {
+    font-weight: 600;
+}
+
+/* Map styles */
+.map-container {
+    position: relative;
+}
+
+#map {
+    border: 2px solid #e9ecef;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-radius: 10px;
+}
+
+/* Weather detail adjustments for new layout */
+.weather-icon img {
+    max-width: 120px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+}
+
+@media (max-width: 991px) {
+    .forecast-card {
+        border-bottom: 1px solid #dee2e6;
+        border-right: none;
+    }
+    
+    .forecast-card:last-child {
+        border-bottom: none;
+    }
+}

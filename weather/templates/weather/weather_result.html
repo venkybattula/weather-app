@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ weather.city }} Weather - WeatherApp{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12">
+        <!-- Main Weather Card -->
+        <div class="card shadow-lg mb-4">
+            <div class="card-header bg-primary text-white">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h3 class="mb-0">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            {{ weather.city }}, {{ weather.country }}
+                        </h3>
+                    </div>
+                    <div class="col-auto">
+                        <a href="{% url 'weather:index' %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-search me-1"></i>New Search
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Current Weather -->
+                    <div class="col-lg-6">
+                        <div class="text-center">
+                            <div class="weather-icon mb-3">
+                                <img src="http://openweathermap.org/img/wn/{{ weather.icon }}@4x.png" 
+                                     alt="{{ weather.description }}" 
+                                     class="img-fluid">
+                            </div>
+                            <div class="temperature-display">
+                                <h1 class="display-1 text-primary mb-0">{{ weather.temperature }}°</h1>
+                                <p class="h4 text-muted mb-2">{{ weather.description }}</p>
+                                <p class="text-muted">
+                                    Feels like {{ weather.feels_like }}°C
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Map -->
+                    <div class="col-lg-6">
+                        <div class="map-container">
+                            <h5 class="text-center mb-3">
+                                <i class="fas fa-map me-2"></i>Location Map
+                            </h5>
+                            <div id="map" style="height: 300px; border-radius: 10px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weather Details -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-tint fa-2x text-info mb-2"></i>
+                        <h6 class="card-title">Humidity</h6>
+                        <p class="card-text h5">{{ weather.humidity }}%</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-thermometer-half fa-2x text-warning mb-2"></i>
+                        <h6 class="card-title">Pressure</h6>
+                        <p class="card-text h5">{{ weather.pressure }} hPa</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-wind fa-2x text-success mb-2"></i>
+                        <h6 class="card-title">Wind Speed</h6>
+                        <p class="card-text h5">{{ weather.wind_speed }} m/s</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-eye fa-2x text-secondary mb-2"></i>
+                        <h6 class="card-title">Visibility</h6>
+                        <p class="card-text h5">{{ weather.visibility|floatformat:1 }} km</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5-Day Forecast -->
+        {% if forecast %}
+        <div class="card shadow-lg">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-calendar-alt me-2"></i>5-Day Forecast
+                </h4>
+            </div>
+            <div class="card-body p-0">
+                <div class="row g-0">
+                    {% for day in forecast %}
+                    <div class="col-lg col-md-6 mb-lg-0 mb-3">
+                        <div class="forecast-card p-3 text-center h-100 {% if not forloop.last %}border-end{% endif %}">
+                            <h6 class="fw-bold text-primary mb-2">{{ day.date }}</h6>
+                            <img src="http://openweathermap.org/img/wn/{{ day.icon }}@2x.png" 
+                                 alt="{{ day.description }}" 
+                                 class="img-fluid mb-2" 
+                                 style="max-width: 60px;">
+                            <p class="small text-muted mb-2">{{ day.description }}</p>
+                            <div class="temperature-range">
+                                <span class="h6 text-danger">{{ day.temp_max }}°</span>
+                                <span class="text-muted mx-1">/</span>
+                                <span class="h6 text-primary">{{ day.temp_min }}°</span>
+                            </div>
+                            <div class="small text-muted mt-2">
+                                <div><i class="fas fa-tint me-1"></i>{{ day.humidity }}%</div>
+                                <div><i class="fas fa-wind me-1"></i>{{ day.wind_speed }} m/s</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Leaflet CSS and JS for Map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize the map
+    var map = L.map('map').setView([{{ weather.lat }}, {{ weather.lon }}], 10);
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    }).addTo(map);
+    
+    // Add weather tile layer from OpenWeatherMap
+    L.tileLayer('https://tile.openweathermap.org/map/temp_new/{z}/{x}/{y}.png?appid={{ api_key }}', {
+        opacity: 0.6
+    }).addTo(map);
+    
+    // Add marker for the city
+    var marker = L.marker([{{ weather.lat}}, {{ weather.lon }}]).addTo(map);
+    marker.bindPopup(`
+        <div class="text-center">
+            <h6>{{ weather.city }}, {{ weather.country }}</h6>
+            <img src="http://openweathermap.org/img/wn/{{ weather.icon }}.png" alt="{{ weather.description }}">
+            <p class="mb-1"><strong>{{ weather.temperature }}°C</strong></p>
+            <p class="mb-0 small">{{ weather.description }}</p>
+        </div>
+    `).openPopup();
+});
+</script>
+
+<style>
+.forecast-card {
+    transition: all 0.3s ease;
+    border-radius: 0;
+}
+
+.forecast-card:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+}
+
+.temperature-range {
+    font-weight: 600;
+}
+
+.map-container {
+    position: relative;
+}
+
+#map {
+    border: 2px solid #e9ecef;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+@media (max-width: 991px) {
+    .forecast-card {
+        border-bottom: 1px solid #dee2e6 !important;
+        border-right: none !important;
+    }
+    
+    .forecast-card:last-child {
+        border-bottom: none !important;
+    }
+}
+</style>
+{% endblock %}
